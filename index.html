@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>F1 2025 车手能力与成绩榜单 - 调试版</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        #debug-panel {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 15px;
+            border-radius: 5px;
+            z-index: 9999;
+            max-width: 300px;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .debug-success { color: #4CAF50; }
+        .debug-error { color: #f44336; }
+        .debug-info { color: #2196F3; }
+        #debug-panel button {
+            background: #e10600;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div id="debug-panel">
+        <strong>调试面板</strong>
+        <div id="debug-messages"></div>
+        <button onclick="document.getElementById('debug-panel').style.display='none'">关闭</button>
+    </div>
+
+    <div id="app">
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <h1>F1 2025</h1>
+                    <span class="subtitle">车手能力与成绩榜单</span>
+                </div>
+                <nav class="nav">
+                    <button class="nav-btn active" data-tab="leaderboard">排行榜</button>
+                    <button class="nav-btn" data-tab="comparison">车手对比</button>
+                    <button class="nav-btn" data-tab="trends">赛季趋势</button>
+                </nav>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <section id="leaderboard-section" class="section active">
+                <div class="filters">
+                    <div class="filter-group">
+                        <label>排序方式:</label>
+                        <select id="sort-select">
+                            <option value="points">积分</option>
+                            <option value="wins">胜场</option>
+                            <option value="podiums">领奖台</option>
+                            <option value="finishing-rate">完赛率</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>车队筛选:</label>
+                        <select id="team-filter">
+                            <option value="all">全部车队</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="podium-section">
+                    <div class="podium-container">
+                        <div class="podium-position second">
+                            <div class="podium-card silver">
+                                <div class="podium-rank">2</div>
+                                <div class="podium-avatar"></div>
+                                <div class="podium-info">
+                                    <h3 class="podium-name"></h3>
+                                    <p class="podium-team"></p>
+                                    <div class="podium-stats">
+                                        <div class="stat-item">
+                                            <span class="stat-value"></span>
+                                            <span class="stat-label">积分</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="podium-position first">
+                            <div class="podium-card gold">
+                                <div class="podium-rank">1</div>
+                                <div class="podium-avatar"></div>
+                                <div class="podium-info">
+                                    <h3 class="podium-name"></h3>
+                                    <p class="podium-team"></p>
+                                    <div class="podium-stats">
+                                        <div class="stat-item">
+                                            <span class="stat-value"></span>
+                                            <span class="stat-label">积分</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="podium-position third">
+                            <div class="podium-card bronze">
+                                <div class="podium-rank">3</div>
+                                <div class="podium-avatar"></div>
+                                <div class="podium-info">
+                                    <h3 class="podium-name"></h3>
+                                    <p class="podium-team"></p>
+                                    <div class="podium-stats">
+                                        <div class="stat-item">
+                                            <span class="stat-value"></span>
+                                            <span class="stat-label">积分</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="drivers-list" id="drivers-list">
+                </div>
+            </section>
+
+            <section id="comparison-section" class="section">
+                <div class="comparison-container">
+                    <div class="comparison-header">
+                        <h2>车手对比</h2>
+                        <p>选择两名车手进行详细数据对比</p>
+                    </div>
+                    <div class="comparison-selectors">
+                        <div class="selector-group">
+                            <label>车手 1:</label>
+                            <select id="driver1-select">
+                                <option value="">选择车手</option>
+                            </select>
+                        </div>
+                        <div class="vs-badge">VS</div>
+                        <div class="selector-group">
+                            <label>车手 2:</label>
+                            <select id="driver2-select">
+                                <option value="">选择车手</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="comparison-results" class="comparison-results">
+                        <p class="placeholder-text">请选择两名车手开始对比</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="trends-section" class="section">
+                <div class="trends-container">
+                    <div class="trends-header">
+                        <h2>赛季趋势</h2>
+                        <p>查看车手在整个赛季中的表现趋势</p>
+                    </div>
+                    <div class="trends-controls">
+                        <select id="trend-driver-select">
+                            <option value="">选择车手</option>
+                        </select>
+                    </div>
+                    <div id="trends-chart" class="trends-chart">
+                        <canvas id="trends-canvas"></canvas>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <div id="driver-modal" class="modal">
+            <div class="modal-content">
+                <span class="close-modal">&times;</span>
+                <div id="driver-details"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const debugPanel = document.getElementById('debug-messages');
+        
+        function debugLog(message, type = 'info') {
+            const div = document.createElement('div');
+            div.className = 'debug-' + type;
+            div.textContent = message;
+            debugPanel.appendChild(div);
+            console.log('[' + type.toUpperCase() + '] ' + message);
+        }
+        
+        window.onerror = function(message, source, lineno, colno, error) {
+            debugLog('错误: ' + message + ' (行 ' + lineno + ')', 'error');
+            return false;
+        };
+        
+        debugLog('页面加载完成', 'info');
+    </script>
+    
+    <script src="data.js"></script>
+    <script>
+        debugLog('data.js 加载完成', 'success');
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            try {
+                if (typeof f1Teams === 'undefined') {
+                    debugLog('f1Teams 未定义!', 'error');
+                } else {
+                    debugLog('f1Teams 已定义 (' + f1Teams.length + ' 个车队)', 'success');
+                }
+                
+                if (typeof f1Drivers2025 === 'undefined') {
+                    debugLog('f1Drivers2025 未定义!', 'error');
+                } else {
+                    debugLog('f1Drivers2025 已定义 (' + f1Drivers2025.length + ' 个车手)', 'success');
+                }
+            } catch (error) {
+                debugLog('数据检查错误: ' + error.message, 'error');
+            }
+        });
+    </script>
+    
+    <script src="app.js"></script>
+    <script>
+        debugLog('app.js 加载完成', 'success');
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(function() {
+                try {
+                    if (typeof F1Leaderboard === 'undefined') {
+                        debugLog('F1Leaderboard 类未定义!', 'error');
+                    } else {
+                        debugLog('F1Leaderboard 类已定义', 'success');
+                    }
+                    
+                    const teamFilter = document.getElementById('team-filter');
+                    if (teamFilter && teamFilter.options.length > 1) {
+                        debugLog('车队筛选器已填充 (' + (teamFilter.options.length - 1) + ' 个车队)', 'success');
+                    } else {
+                        debugLog('车队筛选器未正确填充', 'error');
+                    }
+                    
+                    const driversList = document.getElementById('drivers-list');
+                    if (driversList && driversList.children.length > 0) {
+                        debugLog('车手列表已渲染 (' + driversList.children.length + ' 个车手)', 'success');
+                    } else {
+                        debugLog('车手列表未正确渲染', 'error');
+                    }
+                    
+                    const podiumNames = document.querySelectorAll('.podium-name');
+                    let podiumCount = 0;
+                    podiumNames.forEach(el => {
+                        if (el.textContent.trim() !== '') podiumCount++;
+                    });
+                    
+                    if (podiumCount === 3) {
+                        debugLog('奖台区已正确渲染', 'success');
+                    } else {
+                        debugLog('奖台区未正确渲染 (' + podiumCount + '/3)', 'error');
+                    }
+                    
+                } catch (error) {
+                    debugLog('最终检查错误: ' + error.message, 'error');
+                    console.error('详细错误:', error);
+                }
+            }, 500);
+        });
+    </script>
+</body>
+</html>

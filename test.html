@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>F1 数据测试</title>
+</head>
+<body>
+    <h1>F1 数据测试</h1>
+    <div id="test-output"></div>
+    
+    <script src="data.js"></script>
+    <script>
+        const output = document.getElementById('test-output');
+        
+        output.innerHTML = `
+            <h2>车队数量: ${f1Teams.length}</h2>
+            <h2>车手数量: ${f1Drivers2025.length}</h2>
+            <h3>前3名车手:</h3>
+            <ul>
+                ${f1Drivers2025.slice(0, 3).map(driver => `
+                    <li>
+                        <strong>${driver.name}</strong> - ${driver.points}分 - ${this.getTeamName ? this.getTeamName(driver.team) : driver.team}
+                    </li>
+                `).join('')}
+            </ul>
+        `;
+    </script>
+</body>
+</html>

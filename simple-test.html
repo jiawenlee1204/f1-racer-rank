@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>简单数据测试</title>
+</head>
+<body>
+    <h1>F1 数据简单测试</h1>
+    <div id="output"></div>
+    
+    <script>
+        console.log('开始加载数据...');
+        
+        window.addEventListener('error', function(e) {
+            console.error('全局错误:', e.error);
+            document.getElementById('output').innerHTML += '<p style="color:red;">错误: ' + e.error + '</p>';
+        });
+    </script>
+    
+    <script src="data.js"></script>
+    <script>
+        console.log('data.js 已加载');
+        console.log('f1Teams:', typeof f1Teams);
+        console.log('f1Drivers2025:', typeof f1Drivers2025);
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            const output = document.getElementById('output');
+            
+            try {
+                if (typeof f1Teams === 'undefined') {
+                    output.innerHTML = '<p style="color:red;">f1Teams 未定义</p>';
+                } else if (typeof f1Drivers2025 === 'undefined') {
+                    output.innerHTML = '<p style="color:red;">f1Drivers2025 未定义</p>';
+                } else {
+                    output.innerHTML = `
+                        <p style="color:green;">数据加载成功!</p>
+                        <p>车队数量: ${f1Teams.length}</p>
+                        <p>车手数量: ${f1Drivers2025.length}</p>
+                        <h3>前3名车手:</h3>
+                        <ul>
+                            ${f1Drivers2025.slice(0, 3).map((driver, index) => `
+                                <li>
+                                    <strong>${index + 1}. ${driver.name}</strong> 
+                                    (车号: ${driver.number}, 车队: ${driver.team}, 积分: ${driver.points})
+                                </li>
+                            `).join('')}
+                        </ul>
+                        <h3>车队列表:</h3>
+                        <ul>
+                            ${f1Teams.map(team => `
+                                <li>${team.name} (${team.shortName}) - ${team.color}</li>
+                            `).join('')}
+                        </ul>
+                    `;
+                }
+            } catch (error) {
+                output.innerHTML = '<p style="color:red;">错误: ' + error.message + '</p>';
+                console.error('错误:', error);
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>App.js 测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f0f0f0;
+        }
+        .test-result {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border-left: 4px solid #ccc;
+        }
+        .success {
+            border-left-color: #4CAF50;
+        }
+        .error {
+            border-left-color: #f44336;
+        }
+        .info {
+            border-left-color: #2196F3;
+        }
+    </style>
+</head>
+<body>
+    <h1>App.js 功能测试</h1>
+    <div id="test-results"></div>
+    
+    <script>
+        window.onerror = function(message, source, lineno, colno, error) {
+            addTestResult('JavaScript 错误: ' + message + ' (行 ' + lineno + ')', 'error');
+            return false;
+        };
+        
+        function addTestResult(message, type = 'info') {
+            const results = document.getElementById('test-results');
+            const div = document.createElement('div');
+            div.className = 'test-result ' + type;
+            div.textContent = message;
+            results.appendChild(div);
+        }
+    </script>
+    
+    <script src="data.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            addTestResult('开始测试...', 'info');
+            
+            try {
+                if (typeof f1Teams === 'undefined') {
+                    addTestResult('✗ f1Teams 未定义', 'error');
+                    return;
+                }
+                addTestResult('✓ f1Teams 已定义 (' + f1Teams.length + ' 个车队)', 'success');
+                
+                if (typeof f1Drivers2025 === 'undefined') {
+                    addTestResult('✗ f1Drivers2025 未定义', 'error');
+                    return;
+                }
+                addTestResult('✓ f1Drivers2025 已定义 (' + f1Drivers2025.length + ' 个车手)', 'success');
+                
+                addTestResult('尝试加载 app.js...', 'info');
+            } catch (error) {
+                addTestResult('✗ 数据检查失败: ' + error.message, 'error');
+            }
+        });
+    </script>
+    
+    <script src="app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(function() {
+                try {
+                    if (typeof F1Leaderboard === 'undefined') {
+                        addTestResult('✗ F1Leaderboard 类未定义', 'error');
+                        return;
+                    }
+                    addTestResult('✓ F1Leaderboard 类已定义', 'success');
+                    
+                    addTestResult('尝试实例化 F1Leaderboard...', 'info');
+                    const leaderboard = new F1Leaderboard();
+                    addTestResult('✓ F1Leaderboard 实例化成功', 'success');
+                    
+                    addTestResult('检查实例属性...', 'info');
+                    if (leaderboard.drivers && Array.isArray(leaderboard.drivers)) {
+                        addTestResult('✓ drivers 属性存在 (' + leaderboard.drivers.length + ' 个车手)', 'success');
+                    } else {
+                        addTestResult('✗ drivers 属性不存在或不是数组', 'error');
+                    }
+                    
+                    if (leaderboard.teams && Array.isArray(leaderboard.teams)) {
+                        addTestResult('✓ teams 属性存在 (' + leaderboard.teams.length + ' 个车队)', 'success');
+                    } else {
+                        addTestResult('✗ teams 属性不存在或不是数组', 'error');
+                    }
+                    
+                    addTestResult('测试方法调用...', 'info');
+                    const teamName = leaderboard.getTeamName('rbr');
+                    if (teamName === 'RBR') {
+                        addTestResult('✓ getTeamName 方法工作正常', 'success');
+                    } else {
+                        addTestResult('✗ getTeamName 方法返回错误值: ' + teamName, 'error');
+                    }
+                    
+                    const teamColor = leaderboard.getTeamColor('rbr');
+                    if (teamColor === '#3671C6') {
+                        addTestResult('✓ getTeamColor 方法工作正常', 'success');
+                    } else {
+                        addTestResult('✗ getTeamColor 方法返回错误值: ' + teamColor, 'error');
+                    }
+                    
+                    addTestResult('所有测试完成!', 'success');
+                    
+                } catch (error) {
+                    addTestResult('✗ 实例化或方法测试失败: ' + error.message, 'error');
+                    console.error('详细错误:', error);
+                }
+            }, 100);
+        });
+    </script>
+</body>
+</html>

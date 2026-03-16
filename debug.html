@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>F1 调试页面</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f0f0f0;
+        }
+        .debug-section {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .error {
+            color: red;
+            font-weight: bold;
+        }
+        .success {
+            color: green;
+            font-weight: bold;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #4CAF50;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <h1>F1 数据调试页面</h1>
+    
+    <div class="debug-section">
+        <h2>数据加载状态</h2>
+        <div id="load-status">正在加载数据...</div>
+    </div>
+    
+    <div class="debug-section">
+        <h2>车队数据</h2>
+        <div id="teams-data"></div>
+    </div>
+    
+    <div class="debug-section">
+        <h2>车手数据</h2>
+        <div id="drivers-data"></div>
+    </div>
+    
+    <div class="debug-section">
+        <h2>JavaScript 错误</h2>
+        <div id="js-errors"></div>
+    </div>
+
+    <script>
+        window.onerror = function(message, source, lineno, colno, error) {
+            const errorDiv = document.getElementById('js-errors');
+            errorDiv.innerHTML += `<div class="error">错误: ${message} (行 ${lineno})</div>`;
+            return false;
+        };
+    </script>
+    
+    <script src="data.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const loadStatus = document.getElementById('load-status');
+            const teamsData = document.getElementById('teams-data');
+            const driversData = document.getElementById('drivers-data');
+            
+            try {
+                loadStatus.innerHTML = '<span class="success">✓ 数据加载成功!</span>';
+                
+                if (typeof f1Teams !== 'undefined') {
+                    teamsData.innerHTML = `
+                        <p><strong>车队数量:</strong> ${f1Teams.length}</p>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>名称</th>
+                                    <th>简称</th>
+                                    <th>颜色</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${f1Teams.map(team => `
+                                    <tr>
+                                        <td>${team.id}</td>
+                                        <td>${team.name}</td>
+                                        <td>${team.shortName}</td>
+                                        <td><span style="display:inline-block;width:20px;height:20px;background:${team.color};border:1px solid #ccc;"></span> ${team.color}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    `;
+                } else {
+                    teamsData.innerHTML = '<span class="error">✗ f1Teams 未定义</span>';
+                }
+                
+                if (typeof f1Drivers2025 !== 'undefined') {
+                    driversData.innerHTML = `
+                        <p><strong>车手数量:</strong> ${f1Drivers2025.length}</p>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>排名</th>
+                                    <th>姓名</th>
+                                    <th>车号</th>
+                                    <th>车队</th>
+                                    <th>积分</th>
+                                    <th>胜场</th>
+                                    <th>头像</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${f1Drivers2025.map((driver, index) => `
+                                    <tr>
+                                        <td>${index + 1}</td>
+                                        <td>${driver.name}</td>
+                                        <td>${driver.number}</td>
+                                        <td>${driver.team}</td>
+                                        <td>${driver.points}</td>
+                                        <td>${driver.wins}</td>
+                                        <td><img src="${driver.avatar}" style="width:40px;height:40px;border-radius:50%;object-fit:cover;"></td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    `;
+                } else {
+                    driversData.innerHTML = '<span class="error">✗ f1Drivers2025 未定义</span>';
+                }
+                
+            } catch (error) {
+                loadStatus.innerHTML = `<span class="error">✗ 数据加载失败: ${error.message}</span>`;
+                console.error('数据加载错误:', error);
+            }
+        });
+    </script>
+</body>
+</html>
